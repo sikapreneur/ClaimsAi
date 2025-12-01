@@ -1,0 +1,425 @@
+name: MASTER_CLAIMS_SEMANTIC_LAYEAR
+description: It connects to the Claims Master table and provides a structured view of claim-related information such as claim details, policy numbers, customer data, amounts, statuses, and dates. The model is designed to support analytics and reporting by organizing claims data into a clear, business-friendly format.
+tables:
+  - name: ACCESS_HISTORY
+    base_table:
+      database: SNOWFLAKE
+      schema: ACCOUNT_USAGE
+      table: ACCESS_HISTORY
+    dimensions:
+      - name: BASE_OBJECTS_ACCESSED
+        description: This column tracks the history of accessed base objects, including tables and functions, along with the specific columns or arguments accessed, providing a record of data usage and interaction within the system.
+        expr: BASE_OBJECTS_ACCESSED
+        data_type: ARRAY
+        sample_values:
+          - |-
+            [
+              {
+                "locations": [
+                  "/5cde8927c2d5c72bf8394f173259c7db"
+                ]
+              }
+            ]
+          - |-
+            [
+              {
+                "objectDomain": "Stage",
+                "objectId": 1,
+                "objectName": "WORKSHEETS_APP.PUBLIC.BLOBS",
+                "stageKind": "Internal Named"
+              }
+            ]
+          - '[]'
+      - name: DIRECT_OBJECTS_ACCESSED
+        description: This column tracks the direct objects accessed by a user, including tables and functions, along with the specific columns accessed within those tables, providing a detailed audit trail of data access history.
+        expr: DIRECT_OBJECTS_ACCESSED
+        data_type: ARRAY
+        sample_values:
+          - |-
+            [
+              {
+                "columns": [
+                  {
+                    "columnName": "SCHEMA_NAME"
+                  },
+                  {
+                    "columnName": "DATABASE_NAME"
+                  },
+                  {
+                    "columnName": "QUERY_TYPE"
+                  },
+                  {
+                    "columnName": "QUERY_TEXT"
+                  },
+                  {
+                    "columnName": "START_TIME"
+                  },
+                  {
+                    "columnName": "EXECUTION_STATUS"
+                  },
+                  {
+                    "columnName": "ROWS_WRITTEN_TO_RESULT"
+                  }
+                ],
+                "objectDomain": "View",
+                "objectName": "SNOWFLAKE.ACCOUNT_USAGE.QUERY_HISTORY$V25"
+              }
+            ]
+          - |-
+            [
+              {
+                "objectDomain": "Stage",
+                "objectId": 1,
+                "objectName": "WORKSHEETS_APP.PUBLIC.BLOBS",
+                "stageKind": "Internal Named"
+              }
+            ]
+          - |-
+            [
+              {
+                "locations": [
+                  "/5cde8927c2d5c72bf8394f173259c7db"
+                ]
+              }
+            ]
+      - name: OBJECT_MODIFIED_BY_DDL
+        description: Captures the history of changes made to objects in the system through DDL (Data Definition Language) operations, including the type of operation, affected object, and session parameters.
+        expr: OBJECT_MODIFIED_BY_DDL
+        data_type: OBJECT
+        sample_values:
+          - |-
+            {
+              "objectDomain": "Session",
+              "objectId": 0,
+              "objectName": null,
+              "operationType": "ALTER",
+              "properties": {
+                "sessionParameters": {
+                  "value": {
+                    "QUERY_TAG": "SEMANTIC_MODEL_GENERATOR"
+                  }
+                },
+                "subOperationType": {
+                  "value": "SET"
+                }
+              }
+            }
+          - |-
+            {
+              "objectDomain": "Session",
+              "objectId": 0,
+              "objectName": null,
+              "operationType": "ALTER",
+              "properties": {
+                "sessionParameters": {
+                  "value": {
+                    "STATEMENT_TIMEOUT_IN_SECONDS": 120
+                  }
+                },
+                "subOperationType": {
+                  "value": "SET"
+                }
+              }
+            }
+      - name: OBJECTS_MODIFIED
+        description: Tracks the objects that have been modified, including the domain, ID, name, and type of object, as well as the location of the modification.
+        expr: OBJECTS_MODIFIED
+        data_type: ARRAY
+        sample_values:
+          - |-
+            [
+              {
+                "locations": [
+                  "/"
+                ]
+              }
+            ]
+          - '[]'
+          - |-
+            [
+              {
+                "objectDomain": "Stage",
+                "objectId": 1,
+                "objectName": "WORKSHEETS_APP.PUBLIC.BLOBS",
+                "stageKind": "Internal Named"
+              }
+            ]
+      - name: PARENT_QUERY_ID
+        description: Unique identifier of the parent query that triggered the current query.
+        expr: PARENT_QUERY_ID
+        data_type: VARCHAR(134217728)
+        sample_values:
+          - 01c0a53a-0000-d742-0000-00000225963c
+      - name: POLICIES_REFERENCED
+        description: The number of policies referenced in the access history.
+        expr: POLICIES_REFERENCED
+        data_type: ARRAY
+        sample_values:
+          - '[]'
+      - name: QUERY_ID
+        description: Unique identifier for a specific query executed on the system, used to track and analyze query history.
+        expr: QUERY_ID
+        data_type: VARCHAR(134217728)
+        sample_values:
+          - 01c0a572-0000-d619-0000-0002259640b1
+          - 01c0a57d-0000-d5c5-0000-00022596616d
+          - 01c0a57c-0000-d7ae-0000-000225962d65
+      - name: ROOT_QUERY_ID
+        description: Unique identifier for the root query that initiated the access event.
+        expr: ROOT_QUERY_ID
+        data_type: VARCHAR(134217728)
+        sample_values:
+          - 01c0a53a-0000-d742-0000-00000225963c
+      - name: USER_NAME
+        description: The user or system component that accessed the resource.
+        expr: USER_NAME
+        data_type: VARCHAR(134217728)
+        sample_values:
+          - KAUNDA
+          - WORKSHEETS_APP_USER
+          - SYSTEM
+    time_dimensions:
+      - name: QUERY_START_TIME
+        description: The date and time when a query was initiated, represented in ISO 8601 format and including milliseconds and timezone offset.
+        expr: QUERY_START_TIME
+        data_type: TIMESTAMP_LTZ(9)
+        sample_values:
+          - 2025-11-26T10:08:15.046+0000
+          - 2025-11-26T10:08:15.100+0000
+          - 2025-11-26T10:08:15.931+0000
+  - name: MASTERCLAIM
+    description: This table stores information about insurance claims, including the claim ID, policy number, customer name, date of the claim, claim amount, status, type, and region where the claim was filed.
+    base_table:
+      database: CORTEXT
+      schema: DEMO
+      table: MASTERCLAIM
+    dimensions:
+      - name: CLAIMID
+        description: Unique identifier for a claim submitted by a patient or provider to an insurance company for reimbursement of medical expenses.
+        expr: CLAIMID
+        data_type: VARCHAR(16777216)
+        sample_values:
+          - CLM0000097
+          - CLM0000243
+          - CLM0238138
+      - name: CLAIMSTATUS
+        description: The CLAIMSTATUS column represents the current state of a claim, indicating whether it has been rejected, is currently being processed (pending), or has been resolved and closed.
+        expr: CLAIMSTATUS
+        data_type: VARCHAR(16777216)
+        sample_values:
+          - Rejected
+          - Closed
+          - Pending
+      - name: CLAIMTYPE
+        description: Type of insurance claim submitted by the policyholder, indicating the category of loss or damage being claimed, such as medical expenses, property damage, o
+        expr: CLAIMTYPE
+        data_type: VARCHAR(16777216)
+        sample_values:
+          - Health
+          - Home
+          - Auto
+      - name: CUSTOMERNAME
+        description: The name of the customer who submitted the claim.
+        expr: CUSTOMERNAME
+        data_type: VARCHAR(16777216)
+        sample_values:
+          - David Sullivan
+          - Jessica Hunter
+          - Scott Davis
+      - name: POLICYNUMBER
+        description: Unique identifier assigned to a policy, used to track and manage insurance policies.
+        expr: POLICYNUMBER
+        data_type: VARCHAR(16777216)
+        sample_values:
+          - POL000002
+          - POL000160
+          - POL237585
+      - name: REGION
+        description: Geographic region where the claim was filed, categorized as North, West, or East.
+        expr: REGION
+        data_type: VARCHAR(16777216)
+        sample_values:
+          - North
+          - West
+          - East
+    time_dimensions:
+      - name: CLAIMDATE
+        description: Date on which the claim was made.
+        expr: CLAIMDATE
+        data_type: DATE
+        sample_values:
+          - '2024-08-31'
+          - '2024-09-22'
+          - '2025-09-12'
+    facts:
+      - name: CLAIMAMOUNT
+        description: The total amount claimed by the customer or policyholder for a specific loss or event.
+        expr: CLAIMAMOUNT
+        data_type: NUMBER(38,2)
+        access_modifier: public_access
+        sample_values:
+          - '24447.42'
+          - '18377.53'
+          - '43079.75'
+verified_queries:
+  - name: Anything to worry about in the data
+    question: Anything to worry about in the data
+    sql: |-
+      WITH data_quality_checks AS (
+        SELECT
+          'Null Values Check' AS check_type,
+          CONCAT(
+            'ClaimID nulls: ',
+            SUM(
+              CASE
+                WHEN claimid IS NULL THEN 1
+                ELSE 0
+              END
+            ),
+            ', PolicyNumber nulls: ',
+            SUM(
+              CASE
+                WHEN policynumber IS NULL THEN 1
+                ELSE 0
+              END
+            ),
+            ', CustomerName nulls: ',
+            SUM(
+              CASE
+                WHEN customername IS NULL THEN 1
+                ELSE 0
+              END
+            ),
+            ', ClaimDate nulls: ',
+            SUM(
+              CASE
+                WHEN claimdate IS NULL THEN 1
+                ELSE 0
+              END
+            ),
+            ', ClaimAmount nulls: ',
+            SUM(
+              CASE
+                WHEN claimamount IS NULL THEN 1
+                ELSE 0
+              END
+            )
+          ) AS issue_description
+        FROM
+          masterclaim
+        UNION ALL
+        SELECT
+          'Duplicate Claims Check' AS check_type,
+          CONCAT(
+            'Duplicate ClaimIDs: ',
+            COUNT(*) - COUNT(DISTINCT claimid)
+          ) AS issue_description
+        FROM
+          masterclaim
+        UNION ALL
+        SELECT
+          'Invalid Claim Amounts' AS check_type,
+          CONCAT('Zero/Negative amounts: ', COUNT(*)) AS issue_description
+        FROM
+          masterclaim
+        WHERE
+          claimamount <= 0
+        UNION ALL
+        SELECT
+          'Claim Amount Outliers' AS check_type,
+          CONCAT(
+            'Claims > $100K: ',
+            COUNT(*),
+            ' (Max: $',
+            MAX(claimamount),
+            ')'
+          ) AS issue_description
+        FROM
+          masterclaim
+        WHERE
+          claimamount > 100000
+        UNION ALL
+        SELECT
+          'Future Claim Dates' AS check_type,
+          CONCAT('Future dated claims: ', COUNT(*)) AS issue_description
+        FROM
+          masterclaim
+        WHERE
+          claimdate > CURRENT_DATE
+        UNION ALL
+        SELECT
+          'Very Old Claims' AS check_type,
+          CONCAT('Claims older than 5 years: ', COUNT(*)) AS issue_description
+        FROM
+          masterclaim
+        WHERE
+          claimdate < DATEADD(YEAR, -5, CURRENT_DATE)
+      ),
+      monthly_patterns AS (
+        SELECT
+          DATE_TRUNC('MONTH', claimdate) AS month,
+          COUNT(*) AS claim_count,
+          AVG(claimamount) AS avg_amount
+        FROM
+          masterclaim
+        WHERE
+          NOT claimdate IS NULL
+        GROUP BY
+          DATE_TRUNC('MONTH', claimdate)
+      ),
+      monthly_anomalies AS (
+        SELECT
+          month,
+          claim_count,
+          avg_amount,
+          AVG(claim_count) OVER () AS overall_avg_count,
+          STDDEV(claim_count) OVER () AS stddev_count
+        FROM
+          monthly_patterns
+      ),
+      regional_patterns AS (
+        SELECT
+          region,
+          COUNT(*) AS claim_count,
+          AVG(claimamount) AS avg_amount,
+          COUNT(*) * 100.0 / NULLIF(SUM(COUNT(*)) OVER (), 0) AS pct_of_total
+        FROM
+          masterclaim
+        WHERE
+          NOT region IS NULL
+        GROUP BY
+          region
+      )
+      SELECT
+        check_type,
+        issue_description
+      FROM
+        data_quality_checks
+      UNION ALL
+      SELECT
+        'Monthly Volume Anomalies' AS check_type,
+        CONCAT(
+          'Months with unusual volume (>2 std dev): ',
+          COUNT(*)
+        ) AS issue_description
+      FROM
+        monthly_anomalies
+      WHERE
+        ABS(claim_count - overall_avg_count) > 2 * stddev_count
+      UNION ALL
+      SELECT
+        'Regional Distribution' AS check_type,
+        CONCAT(
+          'Region breakdown - ',
+          LISTAGG(
+            CONCAT(region, ': ', ROUND(pct_of_total, 1), '%'),
+            ', '
+          )
+        ) AS issue_description
+      FROM
+        regional_patterns
+      ORDER BY
+        check_type
+    use_as_onboarding_question: false
+    verified_by: Kaunda Ismail
+    verified_at: 1764157237

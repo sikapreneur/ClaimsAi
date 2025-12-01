@@ -16,6 +16,7 @@ from snowflake.snowpark import Session
 st.set_page_config(page_title="Claims Analytics Ai Dashboard")
 st.title("Claims Ai — Talk to Your Data")
 st.caption("Ask questions about Claims")
+st.caption("This app allow users to interact with claims data using natural language questions. It helps you quickly analyze and retrieve insights without writing complex queries.")
 
 # --- Secrets ---
 SF_ACCOUNT = st.secrets["snowflake"]["account"]
@@ -44,8 +45,6 @@ connection_params = {
 
 session = Session.builder.configs(connection_params).create()
 
-# session = get_active_session()  # For Snowpark-based summarization
-
 # --- Cortex Analyst API Call ---
 def ask_analyst(messages: List[Dict]) -> dict:
     headers = {
@@ -53,7 +52,7 @@ def ask_analyst(messages: List[Dict]) -> dict:
         "Content-Type": "application/json"
     }
     payload = {
-        "messages": messages,  # ✅ Full conversation history
+        "messages": messages,  # Full conversation history
         "semantic_model_file": MODEL_FILE if MODEL_FILE.startswith("@") else f"@{MODEL_FILE}",
         "debug": True
     }
@@ -120,16 +119,16 @@ if prompt:
             try:
                 result = ask_analyst(st.session_state.messages)
 
-                # ✅ Show debug info
+                # Show debug info
                 if "debug_info" in result:
                     st.markdown("### Debug Info")
                     st.json(result["debug_info"])
 
-                # ✅ Show error if present
+                # Show error if present
                 if "error" in result:
                     st.error(f"Error: {result['error'].get('message', 'Unknown error')}")
 
-                # ✅ Optional raw response
+                # Optional raw response
                 if st.checkbox("Show raw API response"):
                     st.json(result)
 
@@ -146,7 +145,7 @@ if prompt:
                 if answer_text.strip():
                     st.markdown(answer_text)
                 else:
-                    st.warning("⚠️ No narrative text returned. Check Debug Info above.")
+                    st.warning("No narrative text returned. Check Debug Info above.")
 
                 # Display SQL and execute
                 if sql_statement:
