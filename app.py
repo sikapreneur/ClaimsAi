@@ -16,7 +16,7 @@ from snowflake.snowpark import Session
 st.set_page_config(page_title="Claims Analytics Ai Dashboard")
 st.title("Claims Ai — Talk to Your Data")
 st.caption("Ask questions about Claims")
-st.caption("This app allow users to interact with claims data using natural language questions. It helps you quickly analyze and retrieve insights without writing complex queries. Key columns are claim  number,  policy number, customer name, claim date, claim amount, claim status, claim type and region.")
+st.caption("This app allow users to interact with claims data using natural language questions. It helps you quickly analyze and retrieve insights without writing complex queries. Key columns are claim  number,  policy number, customer name, claim date, claim amount, claim status, claim type and region. Note: This is test data")
 
 # --- Secrets ---
 SF_ACCOUNT = st.secrets["snowflake"]["account"]
